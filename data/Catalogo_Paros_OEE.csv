@@ -1,0 +1,18 @@
+DowntimeTypeID,Category,TypeName
+DT_001,Mechanical,Spindle Fault
+DT_002,Mechanical,Coolant Leak
+DT_003,Electrical,Drive Fault
+DT_004,Electrical,PLC Alarm
+DT_005,Mechanical,Tool Breakage
+DT_006,Hydraulic,Hydraulic Failure
+DT_007,Mechanical,Chuck Fault
+DT_008,Electrical,Sensor Failure
+DT_009,Mechanical,Conveyor Jam
+DT_010,Process,Defect Rework
+DT_011,Process,Material Shortage
+DT_012,Mechanical,Air Pressure Failure
+DT_013,Preventive,Scheduled Maintenance
+DT_014,Preventive,Tooling Change (PM)
+DT_015,Changeover,Product Changeover
+DT_016,Preventive,Calibration
+DT_017,Preventive,Safety / 5S Meeting

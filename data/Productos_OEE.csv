@@ -1,0 +1,21 @@
+ProductID,PartNumber,ProductName,IdealCycleTime_min
+PROD_001,PN-1001,Cylinder Head Alpha,3.5
+PROD_002,PN-1002,Gear Block Beta,2.8
+PROD_003,PN-1003,Drive Shaft Gamma,4.2
+PROD_004,PN-1004,Bracket Assembly A,1.5
+PROD_005,PN-1005,Housing Cover,2.0
+PROD_006,PN-1006,Pump Body A,3.0
+PROD_007,PN-1007,Valve Block,2.5
+PROD_008,PN-1008,Cam Plate,3.8
+PROD_009,PN-1009,Spindle Support,4.0
+PROD_010,PN-1010,Flange Assembly,2.2
+PROD_011,PN-1011,Intake Manifold,3.1
+PROD_012,PN-1012,Connector Plate,1.8
+PROD_013,PN-1013,Motor Bracket,2.6
+PROD_014,PN-1014,Cover Plate B,1.4
+PROD_015,PN-1015,Pump Body B,3.3
+PROD_016,PN-1016,Bearing Housing,2.9
+PROD_017,PN-1017,End Cap,1.6
+PROD_018,PN-1018,Turbine Blade,5.0
+PROD_019,PN-1019,Base Frame,4.5
+PROD_020,PN-1020,Guide Rail,2.3
