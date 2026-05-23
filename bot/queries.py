@@ -364,6 +364,45 @@ def defect_risk(machine_id: str, shift: str, product_id: str, dow: int) -> dict:
     }
 
 
+# ── 11. Daily KPI Report (last recorded date) ────────────────────────────────
+def daily_kpi_report() -> dict:
+    orders = dl.orders.copy()
+    orders["Date"] = pd.to_datetime(orders["Date"])
+    last_date = orders["Date"].max()
+    day_df = orders[orders["Date"] == last_date]
+
+    fleet_oee = float(day_df["OEE"].mean())
+
+    vsm_rows = []
+    for vsm in ["Alpha", "Beta", "Gamma"]:
+        sub = day_df[day_df["VSM"] == vsm]
+        if sub.empty:
+            continue
+        vsm_rows.append({
+            "vsm":   vsm,
+            "oee":   round(float(sub["OEE"].mean()), 4),
+            "avail": round(float(sub["Availability"].mean()), 4),
+            "perf":  round(float(sub["Performance"].mean()), 4),
+            "qual":  round(float(sub["Quality"].mean()), 4),
+        })
+
+    mach_oee = day_df.groupby("MachineID")["OEE"].mean()
+    best_id  = mach_oee.idxmax()
+    worst_id = mach_oee.idxmin()
+
+    return {
+        "date":      last_date.strftime("%Y-%m-%d"),
+        "fleet_oee": round(fleet_oee, 4),
+        "vsm":       vsm_rows,
+        "best":  {"name": dl.NAME_MAP.get(best_id, best_id),
+                  "vsm":  dl.VSM_MAP.get(best_id, ""),
+                  "oee":  round(float(mach_oee[best_id]), 4)},
+        "worst": {"name": dl.NAME_MAP.get(worst_id, worst_id),
+                  "vsm":  dl.VSM_MAP.get(worst_id, ""),
+                  "oee":  round(float(mach_oee[worst_id]), 4)},
+    }
+
+
 # ── 10. Weekly Forecast (no period) ──────────────────────────────────────────
 def weekly_forecast(machine_id: str, shift: str, product_id: str | None = None,
                     horizon_weeks: int = 2) -> dict:

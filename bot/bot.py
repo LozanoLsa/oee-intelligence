@@ -25,6 +25,7 @@ from bot.handlers import (
     SELECT_PRODUCT, SELECT_DOW,
 )
 from bot import formatters as fmt
+from bot.queries import daily_kpi_report
 
 load_dotenv()
 logging.basicConfig(
@@ -37,19 +38,14 @@ TOKEN = os.getenv("TELEGRAM_TOKEN")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")   # optional — for proactive alerts
 
 
-# ── Proactive shift alerts ────────────────────────────────────────────────────
-async def shift_alert_job(ctx):
-    """Runs at 06:00, 14:00 and 22:00 — sends HIGH risk machine list."""
+# ── Daily KPI Report (08:00) ──────────────────────────────────────────────────
+async def daily_kpi_job(ctx):
+    """Runs at 08:00 — sends KPI summary for the last recorded date."""
     if not ctx.bot_data.get("alerts_on", True):
         return
     if not CHAT_ID:
         return
-
-    high_risk = dl.mtbf_df[dl.mtbf_df["risk_ratio"] >= 2.0][
-        ["MachineName","VSM","risk_ratio","shifts_since_last"]
-    ].to_dict("records")
-
-    text = fmt.fmt_shift_alert(high_risk)
+    text = fmt.fmt_daily_kpi(daily_kpi_report())
     await ctx.bot.send_message(chat_id=CHAT_ID, text=text, parse_mode="Markdown")
 
 
@@ -91,25 +87,23 @@ def main():
     app.add_handler(CommandHandler("status", status_cmd))
     app.add_handler(CommandHandler("alerts", alerts_cmd))
 
-    # 4. Proactive shift alerts (06:00, 14:00, 22:00)
+    # 4. Daily KPI report (08:00)
     if CHAT_ID:
-        job_queue = app.job_queue
-        for hour in [6, 14, 22]:
-            job_queue.run_daily(
-                shift_alert_job,
-                time=__import__("datetime").time(hour, 0, 0),
-                name=f"shift_alert_{hour}h",
-            )
-        log.info("Shift alerts scheduled at 06:00, 14:00, 22:00.")
+        app.job_queue.run_daily(
+            daily_kpi_job,
+            time=__import__("datetime").time(8, 0, 0),
+            name="daily_kpi_08h",
+        )
+        log.info("Daily KPI report scheduled at 08:00.")
     else:
-        log.warning("TELEGRAM_CHAT_ID not set — proactive alerts disabled.")
+        log.warning("TELEGRAM_CHAT_ID not set — daily KPI report disabled.")
 
     # 5. Set bot commands (shows up in Telegram menu)
     async def post_init(application):
         await application.bot.set_my_commands([
             BotCommand("menu",    "Open main menu"),
             BotCommand("status",  "Quick plant snapshot (last 30 days)"),
-            BotCommand("alerts",  "Toggle automatic shift alerts on/off"),
+            BotCommand("alerts",  "Toggle daily KPI report on/off"),
         ])
 
     app.post_init = post_init

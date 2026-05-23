@@ -152,15 +152,20 @@ def fmt_forecast(d: dict) -> str:
     return "\n".join(lines)
 
 
-def fmt_shift_alert(machines_high: list) -> str:
-    if not machines_high:
-        return "✅ *Shift Alert* — No HIGH risk machines. Good to go."
-    lines = ["⚠️ *Shift Alert — HIGH Risk Machines*", ""]
-    for r in machines_high:
+def fmt_daily_kpi(d: dict) -> str:
+    lines = [
+        f"📋 *Daily KPI Report — {d['date']}*", "",
+        f"Fleet OEE: *{d['fleet_oee']:.1%}*", "",
+        f"`{'':8} {'OEE':>6}  {'Avail':>6}  {'Perf':>6}  {'Quality':>7}`",
+    ]
+    for r in d["vsm"]:
         lines.append(
-            f"🔴 *{r['machine_name']}* ({r['vsm']})\n"
-            f"   Risk ratio: {r['risk_ratio']:.1f}x  |  "
-            f"Since last: {r['since_last']:.1f} shifts"
+            f"`{r['vsm']:<8} {r['oee']:>5.1%}  {r['avail']:>5.1%}  "
+            f"{r['perf']:>5.1%}  {r['qual']:>6.2%}`"
         )
-    lines.append("\n💡 Inspect these machines before starting production.")
+    lines += [
+        "",
+        f"🟢 Best:  *{d['best']['name']}* ({d['best']['vsm']}) — {d['best']['oee']:.1%}",
+        f"🔴 Worst: *{d['worst']['name']}* ({d['worst']['vsm']}) — {d['worst']['oee']:.1%}",
+    ]
     return "\n".join(lines)

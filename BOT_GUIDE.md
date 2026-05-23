@@ -25,7 +25,7 @@ Every interaction is button-based. No typing required. Use **← Back** at any s
 | `/start` | Opens the main menu |
 | `/menu` | Returns to the main menu from anywhere |
 | `/status` | Quick plant snapshot — last 30 days (no menu navigation needed) |
-| `/alerts` | Toggles automatic shift alerts ON / OFF |
+| `/alerts` | Toggles the daily KPI report ON / OFF |
 
 ---
 
@@ -320,30 +320,28 @@ Risk level: 🔴 HIGH
 
 ---
 
-## ⏰ Automatic Shift Alerts
+## 📋 Daily KPI Report
 
-If `TELEGRAM_CHAT_ID` is set in `.env`, the bot sends a proactive alert at the start of every shift:
+If `TELEGRAM_CHAT_ID` is set in `.env`, the bot sends an automatic KPI summary every morning at **08:00**.
 
-| Shift | Alert time |
-|---|---|
-| Morning | 06:00 |
-| Evening | 14:00 |
-| Night | 22:00 |
+The report covers the **last recorded date** in the dataset and shows OEE, Availability, Performance, and Quality broken down by VSM, plus the best and worst machine of that day.
 
-**Sample alert:**
+**Sample report:**
 ```
-⚠️ Shift Alert — HIGH Risk Machines
+📋 Daily KPI Report — 2024-12-31
 
-🔴 PB-B1 (Beta)
-   Risk ratio: 3.0x  |  Since last: 5.1 shifts
+Fleet OEE: 78.4%
 
-🔴 AS-B1 (Beta)
-   Risk ratio: 3.0x  |  Since last: 4.8 shifts
+              OEE    Avail    Perf   Quality
+Alpha        82.1%   94.3%   88.2%   98.80%
+Beta         74.6%   91.1%   83.4%   97.20%
+Gamma        79.3%   93.0%   86.1%   98.90%
 
-💡 Inspect these machines before starting production.
+🟢 Best:  CNC-A3 (Alpha) — 89.7%
+🔴 Worst: LT-B1 (Beta)   — 61.3%
 ```
 
-Toggle alerts on/off with `/alerts`.
+Toggle the daily report on/off with `/alerts`.
 
 ---
 
