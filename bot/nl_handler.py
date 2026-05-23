@@ -9,10 +9,11 @@ with the formatted result + a natural language summary.
 import logging
 import ollama
 from telegram import Update
-from telegram.ext import ContextTypes
+from telegram.ext import ContextTypes, ConversationHandler
 
 from bot import queries as q
 from bot import formatters as fmt
+from bot import keyboards as kb
 
 log = logging.getLogger(__name__)
 MODEL = "llama3.2"
@@ -237,6 +238,9 @@ async def handle_nl(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             reply = msg.content
 
         await update.message.reply_text(reply, parse_mode="Markdown")
+        await update.message.reply_text(
+            "¿Algo más?", reply_markup=kb.main_menu()
+        )
 
     except Exception as exc:
         log.error("NL handler error: %s", exc)
@@ -244,3 +248,5 @@ async def handle_nl(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             "No pude procesar tu pregunta. "
             "Intenta reformularla o usa los botones del menú — /menu"
         )
+
+    return 0   # MAIN_MENU = 0 — keeps conversation alive after NL reply

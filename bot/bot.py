@@ -63,33 +63,34 @@ def main():
     # 2. Build app
     app = Application.builder().token(TOKEN).build()
 
+    # NL handler shared across all states and fallbacks
+    nl = MessageHandler(filters.TEXT & ~filters.COMMAND, handle_nl)
+
     # 3. Conversation handler — button-driven menu
     conv = ConversationHandler(
         entry_points=[
             CommandHandler("start", start),
             CommandHandler("menu",  menu),
+            nl,                             # also entry point for NL queries
         ],
         states={
-            MAIN_MENU:      [CallbackQueryHandler(category_cb, pattern="^cat_")],
-            SUB_MENU:       [CallbackQueryHandler(query_cb,    pattern="^(q_|back)")],
-            SELECT_PERIOD:  [CallbackQueryHandler(period_cb,   pattern="^(period_|back)")],
-            SELECT_VSM:     [CallbackQueryHandler(vsm_cb,      pattern="^(vsm_|back)")],
-            SELECT_MACHINE: [CallbackQueryHandler(machine_cb,  pattern="^(mach_|back)")],
-            SELECT_SHIFT:   [CallbackQueryHandler(shift_cb,    pattern="^(shift_|back)")],
-            SELECT_AREA:    [CallbackQueryHandler(area_cb,     pattern="^(area_|back)")],
-            SELECT_PRODUCT: [CallbackQueryHandler(product_cb,  pattern="^(prod_|back)")],
-            SELECT_DOW:     [CallbackQueryHandler(dow_cb,      pattern="^(dow_|back)")],
+            MAIN_MENU:      [CallbackQueryHandler(category_cb, pattern="^cat_"), nl],
+            SUB_MENU:       [CallbackQueryHandler(query_cb,    pattern="^(q_|back)"), nl],
+            SELECT_PERIOD:  [CallbackQueryHandler(period_cb,   pattern="^(period_|back)"), nl],
+            SELECT_VSM:     [CallbackQueryHandler(vsm_cb,      pattern="^(vsm_|back)"), nl],
+            SELECT_MACHINE: [CallbackQueryHandler(machine_cb,  pattern="^(mach_|back)"), nl],
+            SELECT_SHIFT:   [CallbackQueryHandler(shift_cb,    pattern="^(shift_|back)"), nl],
+            SELECT_AREA:    [CallbackQueryHandler(area_cb,     pattern="^(area_|back)"), nl],
+            SELECT_PRODUCT: [CallbackQueryHandler(product_cb,  pattern="^(prod_|back)"), nl],
+            SELECT_DOW:     [CallbackQueryHandler(dow_cb,      pattern="^(dow_|back)"), nl],
         },
-        fallbacks=[CommandHandler("menu", menu)],
+        fallbacks=[CommandHandler("menu", menu), nl],
         per_message=False,
     )
 
     app.add_handler(conv)
     app.add_handler(CommandHandler("status", status_cmd))
     app.add_handler(CommandHandler("alerts", alerts_cmd))
-
-    # Natural language — catches any free text that isn't a command or button
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_nl))
 
     # 4. Daily KPI report (08:00)
     if CHAT_ID:
