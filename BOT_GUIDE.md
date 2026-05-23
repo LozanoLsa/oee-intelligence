@@ -3,6 +3,8 @@
 **Telegram bot for real-time manufacturing analytics.**  
 All 7 ML models from the OEE Dashboard, accessible from your phone — no dashboard needed.
 
+Two interaction modes: **button menus** for precise structured queries, and **natural language** for conversational questions in any language.
+
 ---
 
 ## Getting Started
@@ -13,8 +15,19 @@ Search for your bot username in Telegram (the one you created in BotFather).
 ### 2. Start the session
 Type `/start` — the main menu appears with 4 category buttons.
 
-### 3. Navigate with buttons
-Every interaction is button-based. No typing required. Use **← Back** at any step to go back to the previous menu.
+### 3a. Navigate with buttons
+Tap a category and follow the button tree. Use **← Back** at any step to return to the previous menu.
+
+### 3b. Or just ask
+Skip the menus entirely — type your question in plain text:
+
+```
+"¿Cómo estuvo el OEE el mes pasado?"
+"Which machines have the worst quality in 2024?"
+"Show me the speed vs quality tradeoff for Beta"
+```
+
+The bot understands Spanish and English. If you don't specify a period, it defaults to the last 30 days.
 
 ---
 
@@ -345,11 +358,51 @@ Toggle the daily report on/off with `/alerts`.
 
 ---
 
+## 🤖 Natural Language Queries (Phase 9)
+
+Skip the button menus and type your question directly. The bot uses **Ollama (llama3.2)** running locally on your machine — no internet connection required, no API costs, data never leaves your network.
+
+### What you can ask
+
+| Example question | What fires |
+|---|---|
+| "¿Cómo estuvo el OEE el mes pasado?" | Plant Snapshot — Last 30 days |
+| "Cuáles son las peores máquinas en 2024?" | Critical Machines — 2024 |
+| "Dame el FPY del VSM Beta" | FPY by VSM — Beta |
+| "Show me the speed vs quality tradeoff" | Speed vs Quality Tradeoff |
+| "What's the MTBF risk for Alpha?" | MTBF Fleet — Alpha |
+| "Dame el reporte de hoy" | Daily KPI Report |
+
+### Period expressions understood
+
+| You say | Resolves to |
+|---|---|
+| "el mes pasado", "last month", "últimos 30 días" | `30d` |
+| "esta semana", "last 7 days" | `7d` |
+| "últimos 3 meses", "last quarter" | `90d` |
+| "el año pasado", "2023", "in 2024" | `2023` / `2024` |
+| (nothing specified) | `30d` — default |
+
+### How the response looks
+
+After each natural language answer the bot shows a **one-sentence summary** followed by the full formatted result, then returns the main menu buttons so you can continue exploring.
+
+### Requirement
+
+Ollama must be installed and llama3.2 must be pulled:
+```bash
+ollama pull llama3.2   # one-time, ~2 GB
+```
+Ollama starts automatically when you install it on Windows — no extra command needed.
+
+---
+
 ## Navigation Tips
 
 - Every result screen shows the **main menu buttons** at the bottom — one tap to start a new query
 - `/menu` resets to the main menu from anywhere
 - `/status` skips all menus and gives you the plant snapshot instantly — useful for a quick morning check
+- You can switch between buttons and natural language at any point in the conversation
 
 ---
 
@@ -360,7 +413,7 @@ Toggle the daily report on/off with `/alerts`.
 python -m bot.bot
 ```
 
-The bot trains all 7 ML models on startup (~30 sec), then begins listening for messages. Keep the terminal open while using it.
+The bot trains all 7 ML models on startup (~30 sec), then begins listening for messages. Keep the terminal open while using it. Ollama runs in the background automatically.
 
 ---
 

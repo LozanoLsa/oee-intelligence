@@ -158,6 +158,52 @@ is sufficient to populate the core tables and run the dashboard.
 
 ---
 
+## How to Run the Telegram Bot (Phases 8–9)
+
+### Prerequisites
+
+1. **Create a bot** in Telegram via [@BotFather](https://t.me/botfather) → `/newbot` → copy the token
+2. **Install Ollama** from [ollama.com/download](https://ollama.com/download) (Windows/Mac/Linux)
+3. **Pull the language model** (one-time, ~2 GB):
+   ```bash
+   ollama pull llama3.2
+   ```
+4. **Configure `.env`** in the project root (copy from `.env.example`):
+   ```
+   TELEGRAM_TOKEN=your_bot_token_from_botfather
+   TELEGRAM_CHAT_ID=your_telegram_user_id
+   ```
+
+### Run the bot
+
+```bash
+python -m bot.bot
+```
+
+The bot trains all 7 ML models on startup (~30 sec), then begins listening. Keep the terminal open while using it. Ollama runs automatically in the background after installation — no separate command needed.
+
+### Two ways to interact
+
+| Mode | How | Example |
+|------|-----|---------|
+| **Button menus** | Tap a category → follow the button tree | `📊 Overview → 🏭 Plant Snapshot → Last 30 days` |
+| **Natural language** | Type freely in any language | *"¿Cómo estuvo el OEE de Beta el mes pasado?"* |
+
+Both modes return real data from the same 7 ML models. Button mode is exact; NL mode is conversational.
+
+### Bot commands
+
+| Command | Description |
+|---------|-------------|
+| `/start` | Open main menu |
+| `/menu` | Return to main menu from anywhere |
+| `/status` | Quick plant snapshot (last 30 days) |
+| `/alerts` | Toggle the daily 08:00 KPI report on/off |
+
+> See [`BOT_GUIDE.md`](BOT_GUIDE.md) for the full query reference with sample outputs.
+
+---
+
 ## How to Run the API (Phase 7)
 
 ### 1. Start the API server
@@ -201,7 +247,9 @@ curl -X POST http://localhost:8000/api/v1/quality/risk \
 OEE-Dashboard/
 ├── app.py                    # Streamlit dashboard — 6 tabs, 7 ML models
 ├── oee_data_dictionary.md    # Full schema documentation (10 tables)
+├── BOT_GUIDE.md              # Telegram bot user guide (all queries + NL)
 ├── requirements.txt
+├── .env.example              # Template — copy to .env and fill in tokens
 ├── .streamlit/
 │   └── config.toml           # Dark theme configuration
 ├── api/                      # FastAPI backend (Phase 7)
@@ -212,6 +260,14 @@ OEE-Dashboard/
 │       ├── availability.py   # Models A & B — failure prediction + MTBF
 │       ├── performance.py    # Models C & D — evolution + forecast
 │       └── quality.py        # Models E, F & G — FPY, tradeoff, risk
+├── bot/                      # Telegram bot (Phases 8–9)
+│   ├── bot.py                # Entry point — ConversationHandler + job queue
+│   ├── handlers.py           # Button menu state machine (9 states)
+│   ├── nl_handler.py         # Natural language via Ollama (llama3.2)
+│   ├── queries.py            # Period-filtered data queries (11 functions)
+│   ├── formatters.py         # Result → Telegram Markdown text
+│   ├── keyboards.py          # InlineKeyboardMarkup builders
+│   └── display.py            # DISPLAY_NAME map (avoids Streamlit import)
 └── data/
     ├── Ordenes_Produccion_OEE.csv
     ├── Paros_Eventos_OEE.csv
@@ -245,8 +301,8 @@ A machine that had 10 failures three years ago but zero in the last 6 months sho
 - [x] Phase 5: Predictive Performance (temporal evolution, pre-PM degradation, weekly forecast)
 - [x] Phase 6: Quality Intelligence (FPY by VSM, Speed vs Quality tradeoff, risk predictor)
 - [x] Phase 7: FastAPI backend — expose models as REST endpoints
-- [ ] Phase 8: Telegram / Slack alert bot — proactive notifications per shift
-- [ ] Phase 9: Claude-powered chat interface — natural language queries over your OEE data
+- [x] Phase 8: Telegram bot — button menus, 13 queries, daily KPI report at 08:00
+- [x] Phase 9: Natural language interface — free-text queries via Ollama (llama3.2, fully local)
 - [ ] Phase 10: Real-time SCADA integration (MQTT / OPC-UA → live dashboard)
 
 ---
