@@ -12,10 +12,11 @@ from dotenv import load_dotenv
 from telegram import BotCommand
 from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler,
-    ConversationHandler, filters,
+    ConversationHandler, MessageHandler, filters,
 )
 
 from api import data_loader as dl
+from bot.nl_handler import handle_nl
 from bot.handlers import (
     start, menu, status_cmd, alerts_cmd,
     category_cb, query_cb, period_cb, vsm_cb,
@@ -86,6 +87,9 @@ def main():
     app.add_handler(conv)
     app.add_handler(CommandHandler("status", status_cmd))
     app.add_handler(CommandHandler("alerts", alerts_cmd))
+
+    # Natural language — catches any free text that isn't a command or button
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_nl))
 
     # 4. Daily KPI report (08:00)
     if CHAT_ID:
