@@ -1,6 +1,9 @@
 # Local-only scripts (never publish to GitHub)
 generate_oee_data.py
 
+# Environment variables — never commit tokens
+.env
+
 
 # Python
 __pycache__/
