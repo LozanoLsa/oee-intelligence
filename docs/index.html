@@ -14,58 +14,62 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:       #0f1e2e;
-      --card:     #162032;
-      --border:   #1e3248;
-      --text:     #e2e8f0;
-      --muted:    #64748b;
-      --accent:   #0f9688;
-      --green:    #22c55e;
-      --amber:    #f59e0b;
-      --red:      #ef4444;
-      --blue:     #3b82f6;
+      --bg:      #0b1623;
+      --card:    #111e2d;
+      --card2:   #0f1a28;
+      --border:  #1a2e45;
+      --text:    #e2e8f0;
+      --muted:   #5a7290;
+      --accent:  #0f9688;
+      --green:   #22c55e;
+      --amber:   #f59e0b;
+      --red:     #ef4444;
+      --blue:    #3b82f6;
+      --purple:  #a855f7;
+      --teal:    #14b8a6;
     }
+
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       min-height: 100vh;
-      padding-bottom: env(safe-area-inset-bottom);
+      /* Bottom padding leaves room for fixed nav on mobile */
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 
-    /* ── Header ── */
+    /* ── Header ─────────────────────────────────────────────────────────── */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px 10px;
+      padding: 12px 16px 10px;
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 200;
     }
 
-    .header-top {
+    .hdr-top {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .logo {
-      width: 36px; height: 36px;
-      background: var(--accent);
-      border-radius: 10px;
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #0f9688 0%, #0ea5e9 100%);
+      border-radius: 9px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
+      flex-shrink: 0;
     }
 
-    .header-title h1 { font-size: 17px; font-weight: 700; }
-    .header-title p  { font-size: 11px; color: var(--muted); }
+    .hdr-text h1  { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+    .hdr-text p   { font-size: 10px; color: var(--muted); margin-top: 1px; }
 
-    .filters {
-      display: flex;
-      gap: 8px;
-    }
+    .filters { display: flex; gap: 8px; }
 
     select {
       flex: 1;
@@ -73,163 +77,489 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 8px 28px 8px 10px;
       font-size: 13px;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%235a7290'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 10px center;
-      padding-right: 28px;
     }
 
-    /* ── Main ── */
-    main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-
-    /* ── KPI Cards ── */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    /* ── Main grid ──────────────────────────────────────────────────────── */
+    main {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .kpi-card {
+    /* ── Gauge card ─────────────────────────────────────────────────────── */
+    .gauge-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 20px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp .35s ease-out both;
     }
 
-    .kpi-label {
-      font-size: 10px;
-      font-weight: 600;
+    .gauge-wrap {
+      position: relative;
+      width: 190px;
+      height: 105px;
+    }
+
+    .gauge-svg { width: 100%; height: 100%; overflow: visible; }
+
+    .g-track {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 13;
+      stroke-linecap: round;
+    }
+
+    .g-fill {
+      fill: none;
+      stroke-width: 13;
+      stroke-linecap: round;
+      /* M18,97 A77,77 0 0,1 172,97 → r=77, center=(95,97) */
+      stroke-dasharray: 0 242;
+      transition: stroke-dasharray .9s cubic-bezier(.4,0,.2,1), stroke .3s;
+    }
+
+    /* Glow ring behind fill */
+    .g-glow {
+      fill: none;
+      stroke-width: 22;
+      stroke-linecap: round;
+      opacity: .12;
+      stroke-dasharray: 0 242;
+      transition: stroke-dasharray .9s cubic-bezier(.4,0,.2,1), stroke .3s;
+    }
+
+    .gauge-center {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+
+    .g-value {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.02em;
+      transition: color .3s;
+    }
+
+    .g-label {
+      font-size: 9px;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: .05em;
-      margin-bottom: 6px;
+      letter-spacing: .08em;
+      margin-top: 2px;
     }
 
-    .kpi-value {
-      font-size: 28px;
+    .trend-pill {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+    }
+
+    /* ── KPI chips ──────────────────────────────────────────────────────── */
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .chip {
+      flex: 1;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .chip-n {
+      font-size: 24px;
       font-weight: 800;
       line-height: 1;
     }
 
-    .kpi-trend {
-      font-size: 12px;
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    .kpi-value.oee  { color: var(--blue); }
-    .kpi-value.good { color: var(--green); }
-    .kpi-value.mon  { color: var(--amber); }
-    .kpi-value.crit { color: var(--red); }
-
-    .trend-up   { color: var(--green); }
-    .trend-down { color: var(--red); }
-    .trend-flat { color: var(--muted); }
-
-    /* ── Section ── */
-    .section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .section-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* ── Table ── */
-    .tbl-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th {
-      padding: 10px 14px;
-      text-align: left;
-      font-size: 10px;
+    .chip-l {
+      font-size: 9px;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: .05em;
+      margin-top: 3px;
+    }
+
+    .chip.good .chip-n { color: var(--green); }
+    .chip.mon  .chip-n { color: var(--amber); }
+    .chip.crit .chip-n { color: var(--red); }
+
+    /* ── Section wrapper ────────────────────────────────────────────────── */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeUp .35s ease-out both;
+    }
+
+    #sec-vsm   .section { animation-delay: .07s; }
+    #sec-worst .section { animation-delay: .13s; }
+
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
     }
 
-    td {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
     }
 
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,.03); }
-
-    .vsm-badge {
-      display: inline-block;
+    .sec-badge {
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--muted);
       padding: 2px 8px;
       border-radius: 99px;
-      font-size: 11px;
-      font-weight: 600;
     }
-    .vsm-Alpha { background: rgba(59,130,246,.2); color: #93c5fd; }
-    .vsm-Beta  { background: rgba(168,85,247,.2);  color: #d8b4fe; }
-    .vsm-Gamma { background: rgba(20,184,166,.2);  color: #5eead4; }
 
-    .oee-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
+    /* ── VSM cards ──────────────────────────────────────────────────────── */
+    .vsm-cards {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vsm-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+
+    .vsm-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .vsm-dot-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
       font-weight: 700;
-      font-size: 13px;
     }
-    .oee-good { background: rgba(34,197,94,.15); color: var(--green); }
-    .oee-mon  { background: rgba(245,158,11,.15); color: var(--amber); }
-    .oee-crit { background: rgba(239,68,68,.15);  color: var(--red); }
 
-    .rank-num {
-      width: 24px; height: 24px;
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-Alpha  { background: #60a5fa; }
+    .dot-Beta   { background: #c084fc; }
+    .dot-Gamma  { background: #2dd4bf; }
+
+    .vsm-oee-pill {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    /* OEE bar inside VSM card */
+    .vsm-oee-bar-wrap {
+      margin: 8px 0 10px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      width: 32px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .7s cubic-bezier(.4,0,.2,1);
+    }
+
+    .bar-val {
+      font-size: 11px;
+      font-weight: 700;
+      width: 34px;
+      text-align: right;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    .fill-avail  { background: var(--blue); }
+    .fill-perf   { background: var(--purple); }
+    .fill-qual   { background: var(--teal); }
+    .fill-good   { background: var(--green); }
+    .fill-mon    { background: var(--amber); }
+    .fill-crit   { background: var(--red); }
+
+    /* ── Machine list ───────────────────────────────────────────────────── */
+    .mach-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mach-row:last-child { border-bottom: none; }
+    .mach-row:active { background: rgba(255,255,255,.04); }
+
+    .rank {
+      width: 26px; height: 26px;
       border-radius: 50%;
       background: var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700;
-    }
-
-    /* ── Footer ── */
-    footer {
-      text-align: center;
-      padding: 20px 16px;
+      display: flex; align-items: center; justify-content: center;
       font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
       color: var(--muted);
     }
 
-    /* ── Loading ── */
+    .rank.r1 { background: rgba(239,68,68,.2);   color: #fca5a5; }
+    .rank.r2 { background: rgba(249,115,22,.18);  color: #fdba74; }
+    .rank.r3 { background: rgba(234,179,8,.15);   color: #fde047; }
+
+    .mach-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mach-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mach-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .mach-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+    }
+
+    .mach-vsm-txt {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-bar-wrap {
+      width: 52px;
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .7s cubic-bezier(.4,0,.2,1);
+    }
+
+    .mach-oee {
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+      min-width: 46px;
+      text-align: right;
+    }
+
+    .mach-trend {
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    /* ── Color helpers ──────────────────────────────────────────────────── */
+    .c-good { color: var(--green); }
+    .c-mon  { color: var(--amber); }
+    .c-crit { color: var(--red); }
+
+    .bg-good { background: rgba(34,197,94,.15); }
+    .bg-mon  { background: rgba(245,158,11,.15); }
+    .bg-crit { background: rgba(239,68,68,.15); }
+
+    .t-up   { color: var(--green); }
+    .t-dn   { color: var(--red); }
+    .t-flat { color: var(--muted); }
+
+    /* ── Bottom nav (mobile) ────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 200;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 8px 0 6px;
+      transition: color .18s;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+
+    .nav-tab::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 0 0 3px 3px;
+      opacity: 0;
+      transition: opacity .18s;
+    }
+
+    .nav-tab.active { color: var(--accent); }
+    .nav-tab.active::before { opacity: 1; }
+
+    .nav-icon { font-size: 21px; line-height: 1; }
+
+    /* ── Tablet / desktop ───────────────────────────────────────────────── */
+    @media (min-width: 700px) {
+      body { padding-bottom: 0; }
+
+      .bottom-nav { display: none; }
+
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "overview vsm"
+          "worst    worst";
+        padding: 16px;
+        gap: 14px;
+      }
+
+      #sec-overview { grid-area: overview; }
+      #sec-vsm      { grid-area: vsm; }
+      #sec-worst    { grid-area: worst; }
+
+      /* Side-by-side VSM cards on tablet */
+      .vsm-cards {
+        flex-direction: row;
+      }
+
+      .vsm-card { flex: 1; }
+
+      .gauge-wrap { width: 220px; height: 122px; }
+      .g-value    { font-size: 34px; }
+    }
+
+    @media (min-width: 1100px) {
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+    }
+
+    /* ── Loading state ──────────────────────────────────────────────────── */
     .loading {
       text-align: center;
-      padding: 40px;
+      padding: 28px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+    /* ── Animations ─────────────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
 
+<!-- ── Header ── -->
 <header>
-  <div class="header-top">
+  <div class="hdr-top">
     <div class="logo">📊</div>
-    <div class="header-title">
+    <div class="hdr-text">
       <h1>OEE Intelligence</h1>
-      <p>Manufacturing Performance Dashboard</p>
+      <p>35 machines · 3 VSMs · 3 years</p>
     </div>
   </div>
   <div class="filters">
@@ -251,153 +581,277 @@
   </div>
 </header>
 
+<!-- ── Main ── -->
 <main>
-  <!-- KPI Cards -->
-  <div class="kpi-grid" id="kpi-grid">
-    <div class="loading">Loading…</div>
-  </div>
+
+  <!-- Overview: Gauge + KPI chips -->
+  <section id="sec-overview">
+    <div class="gauge-card">
+
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 190 105">
+          <!--
+            Semicircle gauge: M18,97 A77,77 0 0,1 172,97
+            Center (95,97), r=77, sweep CW (goes over top)
+            Arc length = π × 77 ≈ 241.9
+          -->
+          <!-- Glow (same path, drawn before fill) -->
+          <path class="g-glow" id="g-glow"
+            d="M18,97 A77,77 0 0,1 172,97"/>
+          <!-- Track -->
+          <path class="g-track"
+            d="M18,97 A77,77 0 0,1 172,97"/>
+          <!-- Fill -->
+          <path class="g-fill" id="g-fill"
+            d="M18,97 A77,77 0 0,1 172,97"/>
+        </svg>
+
+        <div class="gauge-center">
+          <div class="g-value" id="g-val">—</div>
+          <div class="g-label">Fleet OEE</div>
+        </div>
+      </div>
+
+      <div class="trend-pill" id="g-trend">—</div>
+
+      <!-- Good / Monitor / Critical chips -->
+      <div class="chips">
+        <div class="chip good">
+          <div class="chip-n" id="c-good">—</div>
+          <div class="chip-l">Good</div>
+        </div>
+        <div class="chip mon">
+          <div class="chip-n" id="c-mon">—</div>
+          <div class="chip-l">Monitor</div>
+        </div>
+        <div class="chip crit">
+          <div class="chip-n" id="c-crit">—</div>
+          <div class="chip-l">Critical</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
 
   <!-- VSM Breakdown -->
-  <div class="section">
-    <div class="section-title">VSM Breakdown</div>
-    <div class="tbl-wrap">
-      <table id="vsm-table">
-        <thead>
-          <tr>
-            <th>VSM</th><th>OEE</th><th>Avail</th><th>Perf</th><th>Quality</th>
-          </tr>
-        </thead>
-        <tbody id="vsm-body"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
-      </table>
+  <section id="sec-vsm">
+    <div class="section">
+      <div class="sec-hdr">
+        <span class="sec-title">VSM Breakdown</span>
+        <span class="sec-badge" id="vsm-badge">3 lines</span>
+      </div>
+      <div class="vsm-cards" id="vsm-cards">
+        <div class="loading">Loading…</div>
+      </div>
     </div>
-  </div>
+  </section>
 
   <!-- Worst Machines -->
-  <div class="section">
-    <div class="section-title">Worst Machines</div>
-    <div class="tbl-wrap">
-      <table id="worst-table">
-        <thead>
-          <tr>
-            <th>#</th><th>Machine</th><th>VSM</th><th>OEE</th><th>Trend</th>
-          </tr>
-        </thead>
-        <tbody id="worst-body"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
-      </table>
+  <section id="sec-worst">
+    <div class="section">
+      <div class="sec-hdr">
+        <span class="sec-title">Worst Machines</span>
+        <span class="sec-badge">Top 5</span>
+      </div>
+      <div id="mach-list">
+        <div class="loading">Loading…</div>
+      </div>
     </div>
-  </div>
+  </section>
+
 </main>
 
-<footer>LozanoLsa · Turning Operations into Predictive Systems</footer>
+<!-- ── Bottom nav (mobile only) ── -->
+<nav class="bottom-nav">
+  <a class="nav-tab active" id="nav-overview" href="#sec-overview">
+    <span class="nav-icon">📊</span>Overview
+  </a>
+  <a class="nav-tab" id="nav-vsm" href="#sec-vsm">
+    <span class="nav-icon">🏭</span>VSM
+  </a>
+  <a class="nav-tab" id="nav-worst" href="#sec-worst">
+    <span class="nav-icon">⚠️</span>Machines
+  </a>
+</nav>
 
 <script>
-  // ── Register service worker ──────────────────────────────────────────────
+  // ── Service worker ──────────────────────────────────────────────────────
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
   }
 
-  // ── State ────────────────────────────────────────────────────────────────
-  let DATA = { snapshots: {}, vsm: {}, worst: {} };
+  // ── Constants ───────────────────────────────────────────────────────────
+  // Arc: M18,97 A77,77 0 0,1 172,97  → length = π × 77
+  const GLEN = Math.PI * 77; // ≈ 241.9
 
-  const qs  = id => document.getElementById(id);
-  const selP = qs('sel-period');
-  const selV = qs('sel-vsm');
+  // ── State ───────────────────────────────────────────────────────────────
+  let DATA = {};
+  const $ = id => document.getElementById(id);
+  const selP = $('sel-period');
+  const selV = $('sel-vsm');
 
-  // ── Load data ─────────────────────────────────────────────────────────────
+  // ── Load ────────────────────────────────────────────────────────────────
   async function loadData() {
     const [s, v, w] = await Promise.all([
       fetch('./data/snapshots.json').then(r => r.json()),
       fetch('./data/vsm.json').then(r => r.json()),
       fetch('./data/worst.json').then(r => r.json()),
     ]);
-    DATA = { snapshots: s, vsm: v, worst: w };
+    DATA = { s, v, w };
     render();
   }
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
-  function oeeClass(v) {
-    return v >= 80 ? 'oee-good' : v >= 70 ? 'oee-mon' : 'oee-crit';
-  }
+  // ── Helpers ─────────────────────────────────────────────────────────────
+  function oeeClass(v)  { return v >= 80 ? 'c-good' : v >= 70 ? 'c-mon' : 'c-crit'; }
+  function bgClass(v)   { return v >= 80 ? 'bg-good' : v >= 70 ? 'bg-mon' : 'bg-crit'; }
+  function fillClass(v) { return v >= 80 ? 'fill-good' : v >= 70 ? 'fill-mon' : 'fill-crit'; }
+  function gaugeColor(v){ return v >= 80 ? 'var(--green)' : v >= 70 ? 'var(--amber)' : 'var(--red)'; }
 
   function trendHtml(t) {
-    if (t > 0)  return `<span class="trend-up">▲ ${t.toFixed(1)}pp</span>`;
-    if (t < 0)  return `<span class="trend-down">▼ ${Math.abs(t).toFixed(1)}pp</span>`;
-    return `<span class="trend-flat">— 0.0pp</span>`;
+    if (t > 0)  return `<span class="t-up">▲ ${t.toFixed(1)}pp</span>`;
+    if (t < 0)  return `<span class="t-dn">▼ ${Math.abs(t).toFixed(1)}pp</span>`;
+    return `<span class="t-flat">— stable</span>`;
   }
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // ── Render ──────────────────────────────────────────────────────────────
   function render() {
     const period = selP.value;
     const vsm    = selV.value;
-
-    renderKPI(period);
+    renderGauge(period);
     renderVSM(period, vsm);
-    renderWorst(period, vsm);
+    renderMachines(period, vsm);
   }
 
-  function renderKPI(period) {
-    const d = DATA.snapshots[period];
-    if (!d) { qs('kpi-grid').innerHTML = '<div class="loading">No data</div>'; return; }
+  function renderGauge(period) {
+    const d = DATA.s[period];
+    if (!d) return;
 
-    qs('kpi-grid').innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Fleet OEE</div>
-        <div class="kpi-value oee">${d.fleet_oee}%</div>
-        <div class="kpi-trend">${trendHtml(d.trend)}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Good ≥80%</div>
-        <div class="kpi-value good">${d.good}</div>
-        <div class="kpi-trend" style="color:var(--muted)">machines</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Monitor 70-80%</div>
-        <div class="kpi-value mon">${d.monitor}</div>
-        <div class="kpi-trend" style="color:var(--muted)">machines</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Critical &lt;70%</div>
-        <div class="kpi-value crit">${d.critical}</div>
-        <div class="kpi-trend" style="color:var(--muted)">machines</div>
+    const color  = gaugeColor(d.fleet_oee);
+    const fill   = (d.fleet_oee / 100) * GLEN;
+    const gap    = GLEN - fill;
+
+    // Animate: reset then set
+    $('g-fill').style.strokeDasharray = `0 ${GLEN}`;
+    $('g-glow').style.strokeDasharray = `0 ${GLEN}`;
+    $('g-fill').style.stroke = color;
+    $('g-glow').style.stroke = color;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        $('g-fill').style.strokeDasharray = `${fill} ${gap}`;
+        $('g-glow').style.strokeDasharray = `${fill} ${gap}`;
+      });
+    });
+
+    const valEl = $('g-val');
+    valEl.textContent = `${d.fleet_oee}%`;
+    valEl.style.color = color;
+
+    const tEl = $('g-trend');
+    if (d.trend > 0)       tEl.innerHTML = `<span class="t-up">▲ ${d.trend.toFixed(1)} pp vs prev period</span>`;
+    else if (d.trend < 0)  tEl.innerHTML = `<span class="t-dn">▼ ${Math.abs(d.trend).toFixed(1)} pp vs prev period</span>`;
+    else                   tEl.innerHTML = `<span class="t-flat">— Stable vs prev period</span>`;
+
+    $('c-good').textContent = d.good;
+    $('c-mon').textContent  = d.monitor;
+    $('c-crit').textContent = d.critical;
+  }
+
+  function renderVSM(period, vsmFilter) {
+    let rows = DATA.v[period] || [];
+    if (vsmFilter) rows = rows.filter(r => r.vsm === vsmFilter);
+
+    $('vsm-badge').textContent = `${rows.length} line${rows.length !== 1 ? 's' : ''}`;
+
+    if (!rows.length) {
+      $('vsm-cards').innerHTML = '<div class="loading">No data for this selection</div>';
+      return;
+    }
+
+    $('vsm-cards').innerHTML = rows.map(r => {
+      const oc  = oeeClass(r.oee);
+      const bgc = bgClass(r.oee);
+      const fc  = fillClass(r.oee);
+      return `
+        <div class="vsm-card">
+          <div class="vsm-card-hdr">
+            <span class="vsm-dot-label">
+              <span class="dot dot-${r.vsm}"></span>${r.vsm}
+            </span>
+            <span class="vsm-oee-pill ${oc} ${bgc}">${r.oee}%</span>
+          </div>
+          <div class="vsm-oee-bar-wrap">
+            ${bRow('OEE',   r.oee,  fc,          r.oee + '%')}
+            ${bRow('Avail', r.avail,'fill-avail', r.avail + '%')}
+            ${bRow('Perf',  r.perf, 'fill-perf',  r.perf + '%')}
+            ${bRow('Qual',  r.qual, 'fill-qual',  r.qual + '%')}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function bRow(label, val, cls, txt) {
+    return `
+      <div class="bar-row">
+        <span class="bar-lbl">${label}</span>
+        <div class="bar-track">
+          <div class="bar-fill ${cls}" style="width:${val}%"></div>
+        </div>
+        <span class="bar-val">${txt}</span>
       </div>`;
   }
 
-  function renderVSM(period, vsm) {
-    let rows = DATA.vsm[period] || [];
-    if (vsm) rows = rows.filter(r => r.vsm === vsm);
-    qs('vsm-body').innerHTML = rows.length
-      ? rows.map(r => `
-        <tr>
-          <td><span class="vsm-badge vsm-${r.vsm}">${r.vsm}</span></td>
-          <td><span class="oee-pill ${oeeClass(r.oee)}">${r.oee}%</span></td>
-          <td>${r.avail}%</td>
-          <td>${r.perf}%</td>
-          <td>${r.qual}%</td>
-        </tr>`).join('')
-      : '<tr><td colspan="5" class="loading">No data for this selection</td></tr>';
+  function renderMachines(period, vsmFilter) {
+    let rows = DATA.w[period] || [];
+    if (vsmFilter) rows = rows.filter(r => r.vsm === vsmFilter);
+
+    if (!rows.length) {
+      $('mach-list').innerHTML = '<div class="loading">No data for this selection</div>';
+      return;
+    }
+
+    const dotCls = { Alpha: '#60a5fa', Beta: '#c084fc', Gamma: '#2dd4bf' };
+
+    $('mach-list').innerHTML = rows.map((r, i) => `
+      <div class="mach-row">
+        <div class="rank${i < 3 ? ' r'+(i+1) : ''}">${r.rank}</div>
+        <div class="mach-info">
+          <div class="mach-name">${r.machine}</div>
+          <div class="mach-meta">
+            <div class="mach-dot" style="background:${dotCls[r.vsm]||'var(--muted)'}"></div>
+            <span class="mach-vsm-txt">${r.vsm}</span>
+          </div>
+        </div>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar ${fillClass(r.oee)}" style="width:${r.oee}%"></div>
+        </div>
+        <div class="mach-oee ${oeeClass(r.oee)}">${r.oee}%</div>
+        <div class="mach-trend">${trendHtml(r.trend)}</div>
+      </div>`).join('');
   }
 
-  function renderWorst(period, vsm) {
-    let rows = DATA.worst[period] || [];
-    if (vsm) rows = rows.filter(r => r.vsm === vsm);
-    qs('worst-body').innerHTML = rows.length
-      ? rows.map(r => `
-        <tr>
-          <td><span class="rank-num">${r.rank}</span></td>
-          <td><strong>${r.machine}</strong></td>
-          <td><span class="vsm-badge vsm-${r.vsm}">${r.vsm}</span></td>
-          <td><span class="oee-pill ${oeeClass(r.oee)}">${r.oee}%</span></td>
-          <td>${trendHtml(r.trend)}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="5" class="loading">No data for this selection</td></tr>';
-  }
+  // ── Bottom-nav active state (IntersectionObserver) ──────────────────────
+  const NAV_IDS = ['overview', 'vsm', 'worst'];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id.replace('sec-', '');
+        NAV_IDS.forEach(n =>
+          $('nav-' + n)?.classList.toggle('active', n === id)
+        );
+      }
+    });
+  }, { threshold: 0.45 });
 
-  // ── Events ────────────────────────────────────────────────────────────────
+  NAV_IDS.forEach(n => { const el = $('sec-' + n); if (el) io.observe(el); });
+
+  // ── Events ──────────────────────────────────────────────────────────────
   selP.addEventListener('change', render);
   selV.addEventListener('change', render);
 
-  // ── Init ──────────────────────────────────────────────────────────────────
+  // ── Init ────────────────────────────────────────────────────────────────
   loadData();
 </script>
+
 </body>
 </html>

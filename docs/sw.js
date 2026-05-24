@@ -1,4 +1,4 @@
-const CACHE = 'oee-v1';
+const CACHE = 'oee-v2';
 const ASSETS = [
   './index.html',
   './manifest.json',
